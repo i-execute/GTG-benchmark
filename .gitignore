@@ -1,0 +1,16 @@
+/bin/
+/dist/
+/results/
+/results.json
+/reports/
+/drivers/rust/target/
+/drivers/pyenv/
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.exe
+*.tar.gz
+*.zip
+.env
+.env.*

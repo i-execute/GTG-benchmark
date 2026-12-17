@@ -1,0 +1,113 @@
+{
+  "scenarios": {
+    "botapi": {
+      "description": "Bot API HTTP round trips against the local mock server: 50 warmup plus 500 sequential sendMessage, 32 workers times 2000 concurrent sendMessage, then 1000 updates through the client dispatcher with a reply each. Message texts rotate through 2, 23, 64, 512 and 4096 byte profiles.",
+      "metrics": [
+        "seq_rps",
+        "seq_p50_ms",
+        "seq_p95_ms",
+        "seq_p99_ms",
+        "conc_rps",
+        "conc_p50_ms",
+        "conc_p95_ms",
+        "conc_p99_ms",
+        "dispatch_n",
+        "dispatch_ms",
+        "dispatch_mps",
+        "peak_rss_mib"
+      ]
+    },
+    "botapi-typed": {
+      "description": "Bot API scenario exercised through the typed response decode path where the driver has one.",
+      "metrics": [
+        "botapi_seq_ops",
+        "botapi_typed_ops"
+      ]
+    },
+    "cold": {
+      "description": "Client construction and first request measured end to end.",
+      "metrics": [
+        "cold_getme_ms",
+        "peak_rss_mib"
+      ]
+    },
+    "mtproto": {
+      "description": "MTProto crypto on variable payloads with a fresh random auth key per process: 64 byte, 4 KiB and 512 KiB seal plus open round trips (20000, 10000 and 200 iterations), TL encode and decode loops (50000 and 2000 iterations) and a full pipeline loop of 20000 mixed packets.",
+      "metrics": [
+        "crypto_64b",
+        "crypto_4kib",
+        "crypto_512kib",
+        "tl_send_ops",
+        "tl_512kib",
+        "full_pipeline_ops",
+        "auth_key"
+      ]
+    },
+    "mtproto-reuse": {
+      "description": "Same workloads as mtproto with allocator reuse paths enabled, isolating steady state cost.",
+      "metrics": [
+        "crypto_64b",
+        "crypto_4kib",
+        "crypto_512kib",
+        "tl_send_ops",
+        "tl_512kib",
+        "full_pipeline_ops"
+      ]
+    },
+    "ige": {
+      "description": "AES-256-IGE primitive only: encrypt plus decrypt round trip of 64 byte, 4 KiB and 512 KiB buffers (20000, 10000, 200 iterations; pyaes uses 2000, 100, 3 because it is pure Python), plus SHA-256 throughput of a 1 MiB buffer. The python drivers cross-check their IGE output against each other before measuring.",
+      "metrics": [
+        "ige_64b",
+        "ige_4kib",
+        "ige_512kib",
+        "sha256_mb_per_sec"
+      ]
+    }
+  },
+  "drivers": {
+    "gtg": [
+      "botapi",
+      "botapi-typed",
+      "cold",
+      "mtproto",
+      "mtproto-reuse",
+      "ige"
+    ],
+    "aiogram": [
+      "botapi",
+      "cold"
+    ],
+    "kurigram": [
+      "mtproto"
+    ],
+    "teloxide": [
+      "botapi"
+    ],
+    "grammers": [
+      "mtproto"
+    ],
+    "goygram": [
+      "botapi",
+      "cold"
+    ],
+    "cryptg": [
+      "ige"
+    ],
+    "tgcrypto": [
+      "ige"
+    ],
+    "pyaes": [
+      "ige"
+    ]
+  },
+  "traffic_profile": {
+    "note": "payload sizes rotate with i modulo 5 across 2, 23, 64, 512 and 4096 bytes of text",
+    "sizes_bytes": [
+      2,
+      23,
+      64,
+      512,
+      4096
+    ]
+  }
+}
